@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafío Bebras – Misiones Hurón</title>
+<style>
+  :root{
+    --morado:#8e24aa; --morado-osc:#5e1378; --naranja:#f57c00;
+    --verde:#43a047; --rojo:#e53935; --crema:#fdf7ff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; font-family:'Trebuchet MS',Verdana,sans-serif;}
+  body{background:linear-gradient(160deg,#6a1b9a,#8e24aa 60%,#ab47bc); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px;}
+  .card{background:var(--crema); border-radius:24px; max-width:880px; width:100%; padding:28px; box-shadow:0 12px 40px rgba(0,0,0,.35);}
+  h1{color:var(--morado-osc); font-size:2rem; text-align:center;}
+  h2{color:var(--morado-osc); font-size:1.5rem; margin-bottom:10px;}
+  .center{text-align:center;}
+  .btn{display:inline-block; background:var(--naranja); color:#fff; border:none; border-radius:16px; padding:16px 34px; font-size:1.3rem; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 #b85c00; transition:transform .1s;}
+  .btn:active{transform:translateY(3px); box-shadow:none;}
+  .btn.verde{background:var(--verde); box-shadow:0 4px 0 #2c6e2f;}
+  /* header de misión */
+  .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;}
+  .pill{background:var(--morado); color:#fff; border-radius:999px; padding:6px 16px; font-weight:bold; font-size:1.05rem;}
+  .progress{height:14px; background:#e1cfe9; border-radius:999px; overflow:hidden; margin-bottom:18px;}
+  .progress > div{height:100%; background:var(--naranja); width:0%; transition:width .4s;}
+  .enunciado{background:#fff; border:3px solid #e1cfe9; border-radius:16px; padding:16px 18px; font-size:1.15rem; color:#333; line-height:1.5; margin-bottom:16px;}
+  .enunciado ul{margin:8px 0 0 22px;}
+  .pregunta{font-size:1.25rem; font-weight:bold; color:var(--morado-osc); margin-bottom:14px;}
+  .opciones{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px;}
+  .op{background:#fff; border:4px solid #d6b8e3; border-radius:18px; padding:14px 10px; cursor:pointer; text-align:center; font-size:1.1rem; transition:transform .12s, border-color .12s; min-height:70px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;}
+  .op:hover{transform:scale(1.03); border-color:var(--naranja);}
+  .op .letra{background:var(--morado); color:#fff; border-radius:50%; width:34px; height:34px; line-height:34px; font-weight:bold; flex:none;}
+  .op.ok{border-color:var(--verde); background:#e9f7ea; animation:pop .35s;}
+  .op.mal{border-color:var(--rojo); background:#fdecea; animation:shake .35s;}
+  .op.bloq{pointer-events:none; opacity:.55;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .feedback{margin-top:14px; font-size:1.2rem; font-weight:bold; text-align:center; min-height:30px;}
+  .feedback.ok{color:var(--verde);} .feedback.mal{color:var(--rojo);}
+  /* panel explicación */
+  .explica{background:#fff8e1; border:3px solid #ffd54f; border-radius:18px; padding:18px; margin-top:16px; display:none;}
+  .explica h3{color:#a96b00; margin-bottom:10px; font-size:1.25rem;}
+  .explica ol{margin-left:24px; font-size:1.1rem; line-height:1.7; color:#444;}
+  .skill{display:inline-block; background:var(--morado); color:#fff; border-radius:999px; padding:6px 16px; margin-top:12px; font-weight:bold;}
+  .turno{background:#e8f5e9; border:3px dashed var(--verde); border-radius:14px; padding:12px 14px; margin-top:14px; font-size:1.1rem; color:#2c6e2f; font-weight:bold;}
+  .siguiente{text-align:center; margin-top:18px;}
+  /* visuales */
+  .beads{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;}
+  .swatch{width:64px; height:46px; border:2px solid #999; border-radius:8px;}
+  .sw-rojo{background:#c62828;}
+  .sw-ra{background:repeating-linear-gradient(45deg,#c62828 0 8px,#fbc02d 8px 16px);}
+  .sw-rb{background:repeating-linear-gradient(45deg,#c62828 0 8px,#fff 8px 16px);}
+  .sw-rn{background:repeating-linear-gradient(45deg,#c62828 0 8px,#212121 8px 16px);}
+  .sw-negro{background:#212121;}
+  table.sudo{border-collapse:collapse; margin:10px auto;}
+  table.sudo td{border:2px solid #8e24aa; width:62px; height:62px; text-align:center; vertical-align:middle;}
+  .cola{width:48px; height:48px; border-radius:10px; margin:auto; border:2px solid #6d4c41;}
+  .t1{background:#e8c39a;}
+  .t2{background:repeating-linear-gradient(45deg,#e8c39a 0 7px,#7a5230 7px 14px);}
+  .t3{background:conic-gradient(#7a5230 25%,#e8c39a 0 50%,#7a5230 0 75%,#e8c39a 0); background-size:16px 16px;}
+  .t4{background:#5a3a1a;}
+  .numcell{font-size:1.6rem; font-weight:bold; color:var(--morado-osc); background:#f3e5f5;}
+  .lbl{font-size:.85rem; color:#555;}
+  .fin-stars{font-size:3rem; margin:12px 0;}
+  .emoseq{font-size:1.7rem; letter-spacing:4px;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="card" id="app"></div>
+
+<script>
+// ---------- helpers SVG ----------
+let uid=0;
+function ball(o){ // {stripes,star,moon}
+  uid++;
+  let s='<svg viewBox="0 0 100 100" width="86" height="86">';
+  s+='<defs><clipPath id="b'+uid+'"><circle cx="50" cy="50" r="44"/></clipPath></defs>';
+  s+='<circle cx="50" cy="50" r="44" fill="#4a7fd4"/>';
+  if(o.stripes){ s+='<g clip-path="url(#b'+uid+')">';
+    for(let y=2;y<100;y+=20) s+='<rect x="0" y="'+y+'" width="100" height="9" fill="#a9c6ef"/>';
+    s+='</g>'; }
+  s+='<circle cx="32" cy="28" r="7" fill="#dce9fb"/>';
+  if(o.star) s+='<polygon points="50,30 55.5,43 70,43 58.5,52 63,66 50,57.5 37,66 41.5,52 30,43 44.5,43" fill="#1c3f8f"/>';
+  if(o.moon) s+='<circle cx="74" cy="62" r="11" fill="#dce9fb"/><circle cx="79" cy="58" r="10" fill="#4a7fd4"/>';
+  s+='</svg>';
+  return s;
+}
+function bracelet(colors){ // array de colores, 12 cuentas
+  let s='<svg viewBox="0 0 100 100" width="92" height="92">';
+  for(let i=0;i<12;i++){
+    const a=i/12*2*Math.PI, x=50+34*Math.cos(a), y=50+34*Math.sin(a);
+    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="8" fill="'+colors[i%colors.length]+'" stroke="#555" stroke-width="1.5"/>';
+  }
+  return s+'</svg>';
+}
+function clover(o){ // {mirror,yTip,brown,biteTop,biteSide}
+  let inner='';
+  inner+='<path d="M50 62 Q47 80 45 92" stroke="#3e8e41" stroke-width="5" fill="none"/>';
+  if(o.brown) inner+='<ellipse cx="46.5" cy="84" rx="5" ry="4" fill="#8b5a2b"/>';
+  inner+='<ellipse cx="50" cy="30" rx="19" ry="16" fill="#4caf50" stroke="#2e7d32" stroke-width="2"/>';
+  inner+='<ellipse cx="29" cy="55" rx="19" ry="15" fill="#4caf50" stroke="#2e7d32" stroke-width="2"/>';
+  inner+='<ellipse cx="71" cy="55" rx="19" ry="15" fill="#4caf50" stroke="#2e7d32" stroke-width="2"/>';
+  if(o.yTip) inner+='<ellipse cx="36" cy="22" rx="7" ry="5" fill="#d9e021"/>';
+  if(o.biteTop) inner+='<circle cx="62" cy="20" r="7" fill="#fdf7ff"/>';
+  if(o.biteSide) inner+='<circle cx="86" cy="50" r="7" fill="#fdf7ff"/>';
+  const g=o.mirror?'<g transform="scale(-1,1) translate(-100,0)">'+inner+'</g>':inner;
+  return '<svg viewBox="0 0 100 100" width="92" height="92">'+g+'</svg>';
+}
+function paquete(v){ // variantes A,B,C,D
+  uid++;
+  const navy='#1c3f8f', crema='#f5e9d3', celeste='#bfe3e8';
+  let topF=navy, leftF=crema, rightF=crema, botF=celeste, stripes=true, dot=true;
+  if(v==='A'){ stripes=false; }
+  if(v==='C'){ leftF=navy; }
+  if(v==='D'){ topF=celeste; botF=navy; }
+  let s='<svg viewBox="0 0 120 120" width="96" height="96">';
+  s+='<polygon points="60,8 45,50 75,50" fill="'+topF+'" stroke="#777"/>';
+  s+='<polygon points="60,112 45,70 75,70" fill="'+botF+'" stroke="#777"/>';
+  s+='<polygon points="8,60 45,50 45,70" fill="'+leftF+'" stroke="#777"/>';
+  s+='<polygon points="112,60 75,50 75,70" fill="'+rightF+'" stroke="#777"/>';
+  s+='<rect x="45" y="50" width="30" height="20" fill="'+crema+'" stroke="#777"/>';
+  if(stripes) for(let x=48;x<74;x+=7) s+='<rect x="'+x+'" y="50" width="3.5" height="20" fill="#c62828"/>';
+  if(dot) s+='<circle cx="86" cy="60" r="5" fill="#42a5f5"/>';
+  return s+'</svg>';
+}
+const colaHTML=(t,lbl)=>'<div class="cola '+t+'"></div><div class="lbl">'+lbl+'</div>';
+
+// ---------- misiones ----------
+const M=[
+{
+ t:'Regalo de cumpleaños',
+ q:'Fiona quiere una pelota para su cumpleaños. Ella quiere que la pelota:<ul><li>NO tenga rayas</li><li>SÍ tenga una estrella</li><li>NO tenga una luna</li></ul>',
+ p:'¿Qué pelota le compramos a Fiona?',
+ opts:[ball({star:1}), ball({}), ball({stripes:1,star:1}), ball({star:1,moon:1})],
+ c:0,
+ exp:['Leemos las reglas de Fiona una por una, como una lista de instrucciones.','Regla 1: sin rayas → tachamos la pelota rayada.','Regla 2: con estrella → tachamos la pelota lisa, que no tiene nada.','Regla 3: sin luna → tachamos la que tiene luna.','¡Queda una sola! Seguir reglas en orden, paso a paso, se llama algoritmo.'],
+ skill:'Pensamiento algorítmico'
+},
+{
+ t:'Organizando pulseras',
+ q:'Victoria guarda cada pulsera en el compartimento de su caja que tiene <b>los mismos colores</b>. Los compartimentos de su caja son estos:<div class="beads"><div><div class="swatch sw-rojo"></div><div class="lbl">rojo</div></div><div><div class="swatch sw-ra"></div><div class="lbl">rojo y amarillo</div></div><div><div class="swatch sw-rb"></div><div class="lbl">rojo y blanco</div></div><div><div class="swatch sw-rn"></div><div class="lbl">rojo y negro</div></div><div><div class="swatch sw-negro"></div><div class="lbl">negro</div></div></div>',
+ p:'¿Cuál pulsera NO combina con ningún compartimento?',
+ opts:[bracelet(['#c62828','#212121']), bracelet(['#c62828']), bracelet(['#ffffff','#212121']), bracelet(['#c62828','#ffffff'])],
+ c:2,
+ exp:['No hace falta mirar la forma ni contar las cuentas: <b>solo importan los colores</b>.','Pulsera roja y negra → hay compartimento rojo y negro. ✔','Pulsera toda roja → hay compartimento rojo. ✔','Pulsera roja y blanca → hay compartimento rojo y blanco. ✔','Pulsera blanca y negra → ¡no hay ningún compartimento blanco y negro! Esa es la respuesta.','Ignorar lo que no sirve y mirar solo lo importante se llama abstracción.'],
+ skill:'Abstracción y patrones'
+},
+{
+ t:'Castores diferentes',
+ q:'Hay 4 castores con colas distintas. En la tabla, <b>cada fila y cada columna debe tener un castor de cada tipo</b>, sin repetir (¡como un sudoku!).'+
+ '<table class="sudo"><tr><td><div class="cola t1"></div></td><td><div class="cola t2"></div></td><td><div class="cola t3"></div></td><td><div class="cola t4"></div></td></tr>'+
+ '<tr><td class="numcell">1</td><td class="numcell">2</td><td class="numcell">3</td><td><div class="cola t2"></div></td></tr>'+
+ '<tr><td><div class="cola t4"></div></td><td><div class="cola t1"></div></td><td><div class="cola t2"></div></td><td><div class="cola t3"></div></td></tr>'+
+ '<tr><td class="numcell">4</td><td><div class="cola t3"></div></td><td><div class="cola t4"></div></td><td><div class="cola t1"></div></td></tr></table>',
+ p:'¿Qué castor va en el casillero 1?',
+ opts:[colaHTML('t1','cola lisa clara'), colaHTML('t2','cola rayada'), colaHTML('t4','cola oscura'), colaHTML('t3','cola cuadriculada')],
+ c:3,
+ exp:['Miramos la <b>columna</b> del casillero 1: ya tiene la cola lisa clara, la oscura y otra abajo… faltan pocas opciones.','Miramos la <b>fila</b> del casillero 1: ya tiene la cola rayada en la punta. Entonces en esa fila no puede ir otra rayada.','En la columna 1 ya están la lisa clara (arriba) y la oscura. Y la rayada no puede ir por la fila.','La única que queda posible es la <b>cuadriculada</b>.','Dividir el problema en partes chiquitas (mirar una fila, después una columna) se llama descomposición.'],
+ skill:'Descomposición y lógica'
+},
+{
+ t:'Clase en línea',
+ q:'9 estudiantes están sentados en una fila de la biblioteca, uno al lado del otro. Sabemos quién está al lado de quién:<ul><li>James está al lado de Emma</li><li>Emma está entre James y Diana</li><li>Diana está al lado de Lee</li><li>Lee está al lado de Hannah</li><li>Hannah está al lado de Bella</li><li>Bella está al lado de Alice</li><li>Alice está al lado de Raúl</li><li>Raúl está al lado de Maya</li></ul>',
+ p:'¿Quién está sentado justo en el medio (posición 5)?',
+ opts:['Diana','Raúl','Lee','Hannah'],
+ c:3,
+ exp:['Armamos la fila como una cadena, pista por pista: James – Emma – Diana – Lee – Hannah – Bella – Alice – Raúl – Maya.','Son 9 lugares. El del medio es el número 5: contamos 1, 2, 3, 4… ¡5!','En la posición 5 está <b>Hannah</b>. Podés contar desde cualquiera de las dos puntas y da lo mismo.','Recorrer una lista elemento por elemento es algo que las computadoras hacen todo el tiempo.'],
+ skill:'Pensamiento lógico'
+},
+{
+ t:'Tréboles giratorios',
+ q:'Sebastián perdió su trébol favorito. Su trébol tiene 3 marcas: una <b>punta amarilla</b> en la hoja de arriba, una <b>mordida</b> en la hoja de arriba y una <b>mancha marrón</b> en el tallo. ¡Ojo! El trébol está <b>boca abajo</b>, así que se ve espejado (todo del lado contrario).<div class="center">'+clover({yTip:1,brown:1,biteTop:1})+'<div class="lbl">El trébol de Sebastián (boca arriba)</div></div>',
+ p:'¿Cuál es el trébol de Sebastián?',
+ opts:[clover({mirror:1,brown:1,biteTop:1}), clover({mirror:1,yTip:1,biteTop:1}), clover({mirror:1,yTip:1,brown:1,biteSide:1}), clover({mirror:1,yTip:1,brown:1,biteTop:1})],
+ c:3,
+ exp:['Hacemos una lista de las marcas que NO cambian aunque el trébol gire o se dé vuelta: punta amarilla, mordida arriba y mancha en el tallo.','Opción A: no tiene la punta amarilla. ✘','Opción B: no tiene la mancha marrón del tallo. ✘','Opción C: la mordida está en otra hoja. ✘','Opción D: tiene las 3 marcas, en espejo porque está boca abajo. ✔','Buscar las pistas que se repiten aunque la imagen gire se llama reconocimiento de patrones.'],
+ skill:'Patrones y abstracción'
+},
+{
+ t:'Alfredo en el Congreso',
+ q:'En la foto, el castor Alfredo lleva <b>sombrero de copa 🎩</b> y <b>bastón 🦯</b>. NO lleva corbata 👔 ni moño 🎀. Los influencers escribieron estas frases… ¡y no todo lo que se lee en redes es cierto!',
+ p:'¿Cuál de estas frases es VERDADERA?',
+ opts:['Llevaba 🎩 <b>Y</b> no llevaba 🦯','Pudo llevar 👔 <b>O</b> llevar 🦯','Llevaba 🎩 <b>Y</b> llevaba 🎀','Llevaba 🎀 <b>O</b> no llevaba 🦯'],
+ c:1,
+ exp:['Truco: con la palabra <b>Y</b>, las DOS partes deben ser ciertas. Con la palabra <b>O</b>, alcanza con que UNA sea cierta.','A: llevaba sombrero (cierto) Y no llevaba bastón (falso, ¡sí llevaba!) → falsa.','B: llevaba corbata (falso) O llevaba bastón (¡cierto!) → con una alcanza → ¡VERDADERA!','C: sombrero (cierto) Y moño (falso) → falsa.','D: moño (falso) O no bastón (falso) → las dos falsas → falsa.','Las computadoras deciden todo así, con Y y con O. Se llaman operadores lógicos.'],
+ skill:'Operadores lógicos: Y / O'
+},
+{
+ t:'Pizza Party',
+ q:'Juan hace una pizza con solo 3 ingredientes y quiere cumplir la mayor cantidad de gustos de sus amigos:<ul><li>Alicia: 🌶 ají, 🍄 champiñón, 🧀 queso</li><li>Lucas: 🍄 champiñón, 🍍 ananá, 🧅 cebolla</li><li>Carlos: 🍄 champiñón, 🌿 rúcula, 🧀 queso</li><li>Dana: 🍄 champiñón, 🧀 queso, 🧅 cebolla</li></ul>',
+ p:'¿Qué 3 ingredientes elegimos?',
+ opts:['🍄 🧀 🧅','🌶 🍍 🌿','🍄 🧀 🌶','🧀 🧅 🍍'],
+ c:0,
+ exp:['Contamos cuántas veces pidieron cada ingrediente, como una tabla de votos.','🍄 champiñón: 4 votos. 🧀 queso: 3 votos. 🧅 cebolla: 2 votos.','🌶 ají, 🍍 ananá y 🌿 rúcula: 1 voto cada uno.','Elegimos los 3 más votados: champiñón + queso + cebolla = ¡9 gustos cumplidos! Ninguna otra combinación llega a tanto.','Contar y elegir lo que más conviene es pensamiento algorítmico: así deciden los programas.'],
+ skill:'Contar y decidir'
+},
+{
+ t:'Perdida en el bosque',
+ q:'La castora Alia se perdió. Cuando <b>fue</b> de su casa al bosque vio, en este orden:<div class="emoseq">1º 🌺🌼 flores &nbsp;→&nbsp; 2º 🍎 manzano &nbsp;→&nbsp; 3º 🪺 nido</div><br>Para <b>volver</b> a casa tiene que ver las mismas cosas… ¡pero al revés!',
+ p:'¿Qué camino la lleva a casa?',
+ opts:['<span class="emoseq">🌺🌼 → 🍎 → 🍎</span>','<span class="emoseq">🪺 → 🍎 → 🌺🌼</span>','<span class="emoseq">🌺🌼 → 🍎 → 🪺</span>','<span class="emoseq">🪺 → 🍎 → 💙</span>'],
+ c:1,
+ exp:['A la ida vio: flores, manzano, nido. A la vuelta ve lo mismo pero <b>en orden inverso</b>: nido, manzano, flores.','A: no tiene nido. ✘','C: es el orden de ida, ¡la llevaría de nuevo al bosque! ✘','D: termina en una flor azul que ella nunca vio. ✘','B: nido → manzano → flores. ✔ Lo último que viste al ir es lo primero que ves al volver.','Las computadoras guardan datos así en una "pila": el último que entra es el primero que sale.'],
+ skill:'Abstracción y orden inverso'
+},
+{
+ t:'Abrir el paquete',
+ q:'Tobías recibió un paquete de regalo doblado. Al desplegarlo, las partes quedan <b>conectadas igual</b>: el triángulo azul toca las rayas rojas, y el puntito celeste está al lado de las rayas.',
+ p:'¿Cómo se ve el paquete desplegado?',
+ opts:[paquete('A'), paquete('B'), paquete('C'), paquete('D')],
+ c:1,
+ exp:['No hace falta imaginar todo el doblado de una vez: comparamos <b>parte por parte</b>.','A: ¡le faltan las rayas rojas! ✘','C: al lado del azul falta la parte clara. ✘','D: el azul y el celeste están en lugares cambiados. ✘','B: el azul toca las rayas, el puntito está al lado, todo conectado igual que en el paquete. ✔','Comparar imágenes parte por parte es lo que hacen las computadoras con "visión artificial".'],
+ skill:'Patrones'
+},
+{
+ t:'Platos en la estantería',
+ q:'Un robot ordena los estantes siguiendo un esquema con una regla secreta: <b>las teteras 🫖 siempre van de a pares</b> (si pone una, pone otra al lado).',
+ p:'¿Qué estante quedó MAL ordenado?',
+ opts:['<span class="emoseq">🥣🫖🫖🫖🫖🥣☕</span>','<span class="emoseq">🥣🫖🫖🥣☕</span>','<span class="emoseq">🥣🫖🫖🫖🥣☕</span>','<span class="emoseq">🥣🫖🫖🫖🫖🥣🫖🫖🥣☕</span>'],
+ c:2,
+ exp:['Descubrimos el patrón: las teteras aparecen repetidas, siempre en cantidad PAR (2, 4, 6…).','Contamos las teteras de cada estante: A tiene 4 ✔, B tiene 2 ✔, D tiene 6 ✔.','El estante C tiene 3 teteras: ¡número impar! Rompe la regla. ✘','Encontrar la regla que se repite y revisar quién no la cumple es reconocimiento de patrones, igual que cuando un programa busca errores.'],
+ skill:'Patrones y repetición'
+}
+];
+
+// ---------- estado ----------
+let idx=0, total=0, ptsMision=10, resuelto=false;
+const app=document.getElementById('app');
+
+function inicio(){
+  idx=0; total=0;
+  app.innerHTML='<div class="center"><div style="font-size:5rem">🦫</div>'+
+  '<h1>Desafío Bebras</h1><p style="font-size:1.2rem;color:#555;margin:10px 0 6px">Misiones de Pensamiento Computacional</p>'+
+  '<p style="color:#777;margin-bottom:22px">10 misiones · Pensá, respondé y después… ¡explicáselo a un compañero!</p>'+
+  '<button class="btn" onclick="mision()">🚀 ¡Jugar!</button></div>';
+}
+
+function mision(){
+  resuelto=false; ptsMision=10;
+  const m=M[idx];
+  let ops='';
+  m.opts.forEach((o,i)=>{
+    ops+='<div class="op" id="op'+i+'" onclick="responder('+i+')"><span class="letra">'+'ABCD'[i]+'</span><div>'+o+'</div></div>';
+  });
+  app.innerHTML=
+  '<div class="topbar"><span class="pill">Misión '+(idx+1)+' de '+M.length+'</span><span class="pill">⭐ '+total+' puntos</span></div>'+
+  '<div class="progress"><div style="width:'+(idx/M.length*100)+'%"></div></div>'+
+  '<h2>🦫 '+m.t+'</h2>'+
+  '<div class="enunciado">'+m.q+'</div>'+
+  '<div class="pregunta">'+m.p+'</div>'+
+  '<div class="opciones">'+ops+'</div>'+
+  '<div class="feedback" id="fb"></div>'+
+  '<div class="explica" id="ex"><h3>🔎 ¿Cómo lo pensamos?</h3><ol>'+m.exp.map(e=>'<li>'+e+'</li>').join('')+'</ol>'+
+  '<div class="skill">🧠 '+m.skill+'</div>'+
+  '<div class="turno">💬 Tu turno: contale a un compañero cómo se resuelve, con tus propias palabras. Si él lo entiende, ¡lo lograste!</div>'+
+  '<div class="siguiente"><button class="btn verde" onclick="siguiente()">'+(idx<M.length-1?'Siguiente misión ➜':'Ver resultado 🏆')+'</button></div></div>';
+}
+
+function responder(i){
+  if(resuelto) return;
+  const m=M[idx], fb=document.getElementById('fb');
+  if(i===m.c){
+    resuelto=true; total+=ptsMision;
+    document.getElementById('op'+i).classList.add('ok');
+    m.opts.forEach((_,j)=>{ if(j!==i) document.getElementById('op'+j).classList.add('bloq'); });
+    fb.className='feedback ok';
+    fb.textContent='🎉 ¡Correcto! +'+ptsMision+' puntos';
+    document.getElementById('ex').style.display='block';
+    document.getElementById('ex').scrollIntoView({behavior:'smooth'});
+  } else {
+    const op=document.getElementById('op'+i);
+    op.classList.add('mal');
+    setTimeout(()=>{op.classList.remove('mal'); op.classList.add('bloq');},400);
+    ptsMision=Math.max(1, ptsMision-3);
+    fb.className='feedback mal';
+    fb.textContent='🤔 Mmm, esa no es. ¡Mirá de nuevo las pistas y probá otra vez!';
+  }
+}
+
+function siguiente(){
+  idx++;
+  if(idx<M.length) mision(); else fin();
+}
+
+function fin(){
+  const max=M.length*10;
+  const stars = total>=max*0.85 ? '⭐⭐⭐' : total>=max*0.6 ? '⭐⭐' : '⭐';
+  const msj = total>=max*0.85 ? '¡Sos un castor genio de la computación!' : total>=max*0.6 ? '¡Muy buen trabajo, castor pensador!' : '¡Buen comienzo! Jugá de nuevo y vas a sumar más.';
+  app.innerHTML='<div class="center"><div style="font-size:4.5rem">🏆</div><h1>¡Misiones completadas!</h1>'+
+  '<div class="fin-stars">'+stars+'</div>'+
+  '<p style="font-size:1.5rem;color:var(--morado-osc);font-weight:bold">'+total+' / '+max+' puntos</p>'+
+  '<p style="font-size:1.15rem;color:#555;margin:10px 0 24px">'+msj+'</p>'+
+  '<button class="btn" onclick="inicio()">🔁 Jugar de nuevo</button></div>';
+}
+
+inicio();
+</script>
+</body>
+</html>
